@@ -11,7 +11,8 @@ import inventoryRoutes from "./routes/inventoryRoues.js";
 import setupPassport from "./authentication/passport.js";
 import userRoutes from "./routes/userRoutes.js";
 import addressRoutes from "./routes/addressRoutes.js";
-import orderRoutes from "./routes/orderRoutes.js"
+import orderRoutes from "./routes/orderRoutes.js";
+import tagsRouter from "./routes/tagRoutes.js";
 import passport from "passport";
 import { handleSession } from "./authentication/session.js";
 
@@ -37,7 +38,8 @@ app.use("/api/varient", varientRoutes);
 app.use("/api/warehouse", warehouseRoutes);
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/address", addressRoutes);
-app.use("/api/order",orderRoutes)
+app.use("/api/order", orderRoutes);
+app.use("/api/tag", tagsRouter);
 app.get("/debug-session", (req, res) => {
   res.json(req.session);
 });

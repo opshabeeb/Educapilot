@@ -19,6 +19,7 @@ import AdminManagementPage from "./pages/admin/AdminManagementPage";
 import WarehouseManagementTable from "./pages/warehouse/WarehouseManagementTable";
 import OrderManagementPage from "./pages/orders/OrderManagementPage";
 import OrderDetailPage from "./pages/orders/OrderDetailPage";
+import TagsManagementPage from "./pages/tags/TagsManagementPage";
 
 export const RoleGuard = ({ allowedRoles, children }) => {
   const { user } = useOutletContext();
@@ -93,13 +94,17 @@ const router = createBrowserRouter([
             path: "orders",
             element: (
               <RoleGuard allowedRoles={["admin"]}>
-                <Outlet/>
+                <Outlet />
               </RoleGuard>
             ),
-            children:[
-              {path:"",element:<OrderManagementPage/>},
-              {path:":id",element:<OrderDetailPage/>}
-            ]
+            children: [
+              { path: "", element: <OrderManagementPage /> },
+              { path: ":id", element: <OrderDetailPage /> },
+            ],
+          },
+          {
+            path: "tags",
+            element: <TagsManagementPage />,
           },
         ],
       },

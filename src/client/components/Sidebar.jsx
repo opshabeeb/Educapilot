@@ -5,6 +5,12 @@ import { menuConfig } from "../const/menuConfig";
 import { logout } from "../lib/auth";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { checkAuth } from "../data/auth";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "./ui/accordion";
 
 export default function Sidebar({ children, userRole = "admin", onLogout }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -61,25 +67,50 @@ export default function Sidebar({ children, userRole = "admin", onLogout }) {
 
         {/* Navigation - Scrollable */}
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-          {menuItems.map((item, index) => (
-            <Link to={item.link}
-              key={index}
-              className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-all group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <item.icon className="w-5 h-5" />
-                <span className="font-medium">{item.label}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {item.badge && (
-                  <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-600">
-                    {item.badge}
-                  </span>
-                )}
+          {menuItems.map((item, index) =>
+            item.children ? (
+              <Accordion
+                key={index}
+                type="single"
+                collapsible
+                className="border-none"
+              >
+                <AccordionItem value={item.label} className="border-none">
+                  <AccordionTrigger className="w-full px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-700 hover:text-blue-600 no-underline">
+                    <div className="flex items-center gap-3">
+                      <item.icon className="w-5 h-5" />
+                      <span className="font-medium">{item.label}</span>
+                    </div>
+                  </AccordionTrigger>
+
+                  <AccordionContent className="pl-6 space-y-1">
+                    {item.children.map((child, idx) => (
+                      <Link
+                        key={idx}
+                        to={child.link}
+                        className=" flex gap-2 px-2 py-2 rounded-md md:text-base text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition"
+                      >
+                        {child.icon && <child.icon className="w-4 h-4" />}
+                        {child.label}
+                      </Link>
+                    ))}
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            ) : (
+              <Link
+                key={index}
+                to={item.link}
+                className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-all group"
+              >
+                <div className="flex items-center gap-3">
+                  <item.icon className="w-5 h-5" />
+                  <span className="font-medium">{item.label}</span>
+                </div>
                 <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
-            </Link>
-          ))}
+              </Link>
+            )
+          )}
         </nav>
 
         {/* User Info & Logout at Bottom */}

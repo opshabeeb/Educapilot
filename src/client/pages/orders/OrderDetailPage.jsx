@@ -14,16 +14,14 @@ import { useNavigate, useParams } from "react-router-dom";
 import ChangeStatusForm from "./components/ChangeStatusForm";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import InvoiceTemplate from "@/components/invoice/InvoiceTemplate";
-import { useInvoiceDownload } from "@/hooks/useInvoiceDownload";
+import { pdf } from '@react-pdf/renderer';
+import InvoiceTemplate from "../../components/invoice/InvoiceTemplate";
 
 const OrderDetailPage = () => {
   const [copied, setCopied] = useState(false);
   const { id } = useParams();
   const { data: order, isLoading, refetch } = fetchOrderById(id);
   const navigate = useNavigate();
-  const invoiceRef = useRef();
-  const { downloadInvoice, isGenerating } = useInvoiceDownload();
 
   const formatDate = (date) => {
     return new Date(date).toLocaleString("en-US", {
@@ -107,8 +105,17 @@ const OrderDetailPage = () => {
     }, 1500);
   };
 
-  const handleDownloadInvoice = () => {
-    downloadInvoice(invoiceRef, order.orderNumber);
+  
+  const handleDownload = async () => {
+    // 1. Generate the PDF document
+    const doc = <InvoiceTemplate data={order} />;
+    const asBlob = await pdf(doc).toBlob();
+    
+    // 2. Create a URL for the blob
+    const url = URL.createObjectURL(asBlob);
+    
+    // 3. Open in a new tab (Chrome PDF Viewer)
+    window.open(url, '_blank');
   };
 
   if (isLoading) {
@@ -119,11 +126,6 @@ const OrderDetailPage = () => {
     return (
       <div className="min-h-screen bg-gray-100 p-6">
         <div className="max-w-7xl mx-auto">
-          {/* Hidden Invoice Template */}
-          <div className="hidden">
-            <InvoiceTemplate ref={invoiceRef} order={order} />
-          </div>
-
           {/* Header */}
           <div className="bg-gray-200 rounded-lg p-4 mb-6 flex items-center justify-between">
             <button
@@ -261,13 +263,9 @@ const OrderDetailPage = () => {
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
             <div className="p-6 border-b border-gray-200 flex justify-between items-center">
               <h2 className="text-xl font-bold text-gray-900">Ordered Items</h2>
-              <Button
-                onClick={handleDownloadInvoice}
-                disabled={isGenerating}
-                className="flex items-center gap-2"
-              >
+              <Button onClick={handleDownload}>
                 <Download className="w-4 h-4" />
-                {isGenerating ? "Generating..." : "Download Invoice"}
+                Download Invoice
               </Button>
             </div>
 

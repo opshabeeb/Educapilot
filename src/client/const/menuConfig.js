@@ -1,15 +1,16 @@
+// menuConfig.js
 import {
   Home,
   Users,
-  Settings,
   MenuIcon,
   SquareLibrary,
   ShieldUser,
   Package,
-  ShoppingCart,
-  BarChart3,
   Warehouse,
   ListOrderedIcon,
+  Tags,
+  Boxes,
+  MenuSquare,
 } from "lucide-react";
 
 export const menuConfig = [
@@ -23,38 +24,36 @@ export const menuConfig = [
     icon: ListOrderedIcon,
     label: "Orders",
     link: "/orders",
-    allowedRoles: ["admin","manager"],
-  },
-  {
-    icon: MenuIcon,
-    label: "Categories",
-    link: "/category",
     allowedRoles: ["admin", "manager"],
   },
   {
     icon: SquareLibrary,
     label: "Products",
-    link: "/products",
     allowedRoles: ["admin", "stockist", "manager"],
+    children: [
+      {
+        label: "All Products",
+        link: "/products",
+        icon: Boxes,
+      },
+      {
+        label: "Categories",
+        link: "/category",
+        icon: MenuSquare,
+      },
+      {
+        label: "Tags",
+        link: "/tags",
+        icon: Tags,
+      },
+    ],
   },
-  {
-    icon: Package,
-    label: "Inventory",
-    link: "/inventory",
-    allowedRoles: ["admin", "stockist"],
-  },
-  //   {
-  //     icon: ShoppingCart,
-  //     label: "Orders",
-  //     link: "/orders",
-  //     allowedRoles: ["admin", "manager", "support"]
-  //   },
-  //   {
-  //     icon: BarChart3,
-  //     label: "Reports",
-  //     link: "/reports",
-  //     allowedRoles: ["admin", "manager"]
-  //   },
+  // {
+  //   icon: Package,
+  //   label: "Inventory",
+  //   link: "/inventory",
+  //   allowedRoles: ["admin", "stockist"],
+  // },
   {
     icon: Users,
     label: "Customers",
@@ -73,10 +72,4 @@ export const menuConfig = [
     link: "/warehouse",
     allowedRoles: ["admin"],
   },
-  //   {
-  //     icon: Settings,
-  //     label: "Settings",
-  //     link: "/settings",
-  //     allowedRoles: ["admin", "stockist", "manager", "support"]
-  //   },
 ];

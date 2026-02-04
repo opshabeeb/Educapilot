@@ -7,14 +7,15 @@ import {
   getVarientsWithVarient,
   updateVarient,
 } from "../controllers/Varients.js";
+import { upload } from "../config/multer.js";
 
 const router = express.Router();
 
-router.post("/", createVarient);
+router.post("/", upload.array("images", 5), createVarient);
 router.get("/", getVarients);
 router.get("/:id", getVarientById);
 router.get("/variant/:id", getVarientsWithVarient);
-router.put("/:id", updateVarient);
+router.put("/:id", upload.array("images", 5), updateVarient);
 router.delete("/:id", deleteVarient);
 
 export default router;

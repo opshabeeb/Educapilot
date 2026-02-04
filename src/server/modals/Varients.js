@@ -29,9 +29,11 @@ const variantSchema = new mongoose.Schema(
     },
     sku: { type: String, required: true, unique: true },
     price: { type: Number, required: true },
+    selling_price:{type:Number,required:true},
     stock: [warehouseStockSchema],
     attributes: [variantAttributeSchema], // specific variant attributes
     isActive: { type: Boolean, default: true },
+    images:[String],
   },
   { timestamps: true }
 );

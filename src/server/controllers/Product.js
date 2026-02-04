@@ -3,6 +3,7 @@ import Product from "../modals/Product.js";
 import Category from "../modals/Category.js";
 import { deleteFiles } from "../helpers/file.js";
 import Varients from "../modals/Varients.js";
+import InventoryEntry from "../modals/Inventory.js"
 
 // Simple slug generator
 const slugify = (str) =>
@@ -105,6 +106,7 @@ export const updateProduct = async (req, res) => {
       description,
       isActive,
       brand,
+      applicable_variants,
       minimum_order_quantity,
       minimum_shipping_days,
       maximum_shipping_days,
@@ -171,6 +173,9 @@ export const updateProduct = async (req, res) => {
       minimum_shipping_days || product.minimum_shipping_days;
     product.maximum_shipping_days =
       maximum_shipping_days || product.maximum_shipping_days;
+
+    product.applicable_variants =
+      applicable_variants || product.applicable_variants;
 
     await product.save();
 
@@ -324,16 +329,54 @@ export const getProductBySlug = async (req, res) => {
 export const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    if (!mongoose.isValidObjectId(id))
-      return res.status(400).json({ message: "invalid id" });
-    const product = await Product.findByIdAndDelete(id);
-    if (!product) return res.status(404).json({ message: "Product not found" });
-    // Delete all variants linked to this product
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: "Invalid product id" });
+    }
+
+    // 1. Find product
+    const product = await Product.findById(id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    // 2. Find all variants of this product
+    const variants = await Varients.find({ product: id });
+
+    const variantIds = variants.map((v) => v._id);
+
+    // 3. Delete inventory entries linked to variants
+    await InventoryEntry.deleteMany({
+      variant: { $in: variantIds },
+    });
+
+    // 4. Delete variant images
+    variants.forEach((variant) => {
+      if (variant.images?.length) {
+        deleteFiles(variant.images);
+      }
+    });
+
+    // 5. Delete product images
+    const productImages = [
+      product.main_image,
+      ...(product.images || []),
+    ].filter(Boolean);
+
+    if (productImages.length) {
+      deleteFiles(productImages);
+    }
+
+    // 6. Delete variants
     await Varients.deleteMany({ product: id });
-    return res.json({ message: "Product deleted", data: product });
+
+    // 7. Delete product
+    await Product.findByIdAndDelete(id);
+
+    return res.json({ message: "Product deleted successfully" });
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "server error" });
+    return res.status(500).json({ message: "Server error" });
   }
 };
 
